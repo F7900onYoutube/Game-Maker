@@ -1,0 +1,578 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiny Game Maker</title>
+<meta name="claude:search" content="Tiny Game Maker is a beginner-friendly 2D game engine in one page. You write games in a small English-like language, draw pixel sprites in a built-in editor and press Run. It looks like a mix of Scratch and MakeCode Arcade, with a code editor, a pixel canvas, examples and a tutorial.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px system-ui,sans-serif;background:#14162a;color:#e8e8f0;display:grid;grid-template-columns:1fr 500px;gap:8px;padding:8px}
+header,#sp{grid-column:1/3}
+header{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;background:#2b2f55;color:#fff;border:1px solid #4a4f86;border-radius:5px;padding:4px 9px;cursor:pointer}
+button:hover{background:#3b4180}button.on{background:#ff77a8;color:#000}
+#run{background:#00a84a}#halt{background:#c0283c}
+#left{display:flex;flex-direction:column;gap:6px;min-height:380px}
+#edw{flex:1;min-height:300px;display:flex;background:#0d0f1e;border:1px solid #4a4f86;border-radius:8px;overflow:hidden;box-shadow:0 2px 12px #0006}
+#gut,#hl,#code{margin:0;border:0;font:13px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;tab-size:2;letter-spacing:0}
+#gut{padding:10px 8px;min-width:42px;text-align:right;color:#4f5584;background:#0a0c1a;border-right:1px solid #23274a;overflow:hidden;user-select:none}
+#gut b{color:#ff6b81}
+#edin{position:relative;flex:1;min-width:0}
+#hl,#code{position:absolute;inset:0;padding:10px 12px;white-space:pre;word-wrap:normal;overflow:auto}
+#hl{overflow:hidden;color:#d8def5;pointer-events:none}
+#code{background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;resize:none;outline:none}
+#code::selection{background:#5b6bff66}
+#hl i{font-style:normal}#hl .c{color:#6c7399;font-style:italic}#hl .s{color:#a5e075}#hl .n{color:#ffb86c}#hl .k{color:#ff79c6}#hl .e{color:#bd93f9;font-weight:bold}#hl .p{color:#8be9fd}
+#hl .el{background:#ff4d6d40;border-radius:3px}
+#con{margin:0;padding:10px 12px;background:#0a0c1a;border:1px solid #23274a;border-left:4px solid #00e436;border-radius:8px;min-height:44px;color:#9f9;white-space:pre-wrap;font:13px ui-monospace,Menlo,Consolas,monospace}#con.bad{color:#ff9aa8;border-left-color:#ff4d6d}
+#cv{width:480px;height:360px;image-rendering:pixelated;background:#000;border-radius:6px;outline:none;display:block}
+#help{margin-top:8px;font-size:12px;line-height:1.5;max-height:230px;overflow:auto}
+#help pre,code{background:#0d0f1e;padding:2px 5px;border-radius:4px}#help pre{padding:6px;margin:3px 0}
+#sp{display:flex;gap:14px;flex-wrap:wrap;background:#1d2040;padding:8px;border-radius:8px}
+#list{width:150px;max-height:280px;overflow:auto;margin-top:6px}
+.it{display:flex;align-items:center;gap:6px;padding:3px;border-radius:5px;cursor:pointer}.it.on{background:#3b4180}
+canvas.t{width:32px;height:32px;image-rendering:pixelated;background:#000}
+#ed{width:256px;height:256px;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+#pal{display:grid;grid-template-columns:repeat(8,24px);gap:3px;margin:6px 0}
+#pal i{width:24px;height:24px;border-radius:4px;cursor:pointer;border:2px solid #0000}#pal i.on{border-color:#fff}
+#tools,#acts{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0;max-width:330px}
+#pv{width:64px;height:64px;image-rendering:pixelated;background:#000}
+@media(max-width:1000px){body{grid-template-columns:1fr}header,#sp{grid-column:1}#cv{width:100%;height:auto;aspect-ratio:4/3}}
+</style>
+<style id="vs">
+/* VS Code Dark+ look */
+body{background:#1e1e1e;color:#ccc;font:13px "Segoe UI",system-ui,sans-serif;gap:0;padding:0}
+header{background:#323233;padding:7px 12px;border-bottom:1px solid #252526}
+header b{font-weight:600;margin-right:8px}
+button,select,input{background:#3a3d41;border:1px solid #3c3c3c;color:#ddd;border-radius:3px}
+button:hover{background:#45494e}button.on{background:#0e639c;color:#fff}
+#run{background:#0e639c;color:#fff}#run:hover{background:#1177bb}#halt{background:#5a1d1d}#halt:hover{background:#7a2626}
+#left{gap:0;background:#1e1e1e;min-height:420px}
+#tabs{display:flex;background:#252526;height:35px;flex-shrink:0}
+.tab{padding:9px 16px;background:#1e1e1e;color:#fff;border-top:1px solid #007acc;font-size:13px}
+#edw{border:0;border-radius:0;box-shadow:none;background:#1e1e1e}
+#gut{background:#1e1e1e;color:#858585}#gut b{color:#f48771}
+#hl{color:#d4d4d4}
+#hl .c{color:#6a9955}#hl .s{color:#ce9178}#hl .n{color:#b5cea8}#hl .k{color:#c586c0}#hl .e{color:#569cd6;font-weight:normal}#hl .p{color:#9cdcfe}
+#hl .cl{background:#282828;display:inline-block;min-width:100%;vertical-align:top}
+#hl .el{background:#5a1d1d99;border-radius:0;display:inline-block;min-width:100%;vertical-align:top}
+#code{caret-color:#aeafad}#code::selection{background:#264f78}
+#ph{background:#252526;border-top:1px solid #3c3c3c;padding:5px 12px;font-size:11px;letter-spacing:.08em;color:#bbb;flex-shrink:0}
+#con{border:0;border-radius:0;border-left:3px solid #3fb950;background:#1e1e1e;min-height:72px;color:#89d185}#con.bad{color:#f48771;border-left-color:#f14c4c}
+#status{background:#007acc;color:#fff;display:flex;gap:18px;padding:3px 12px;font-size:12px;flex-shrink:0}
+#left+section{padding:12px;background:#252526;border-left:1px solid #3c3c3c}
+#cv{border-radius:2px;box-shadow:0 0 0 1px #3c3c3c}
+#sp{background:#252526;border-radius:0;border-top:1px solid #3c3c3c}
+.it.on{background:#37373d}
+#help pre,code{background:#1e1e1e;color:#ce9178}
+</style></head><body>
+<header><b>🎮 Tiny Game Maker</b>
+<button id="run">▶ Run</button><button id="halt">■ Stop</button>
+<button id="save">Save</button><button id="load">Load</button><button id="exp">Export</button>
+<select id="ex"></select><label title="Background colour" style="display:flex;align-items:center;gap:4px">BG <input type="color" id="bg" value="#0b1030" style="padding:0;width:30px;height:24px"></label><button id="tut">Tutorial</button><button id="cheat">Cheat sheet</button>
+<input type="file" id="file" accept=".json" hidden></header>
+<section id="left"><div id="tabs"><span class="tab">📄 game.tgm</span></div><div id="edw"><pre id="gut"></pre><div id="edin"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" wrap="off"></textarea></div></div><div id="ph">OUTPUT</div><pre id="con">Ready.</pre><div id="status"><span id="pos">Ln 1, Col 1</span><span>Spaces: 2</span><span>Tiny Game Language</span></div></section>
+<section><canvas id="cv" width="160" height="120" tabindex="0"></canvas><div id="help"></div></section>
+<section id="sp">
+<div><button id="nsp">+ Sprite</button> <button id="dsp">Delete</button><div id="list"></div></div>
+<canvas id="ed" width="256" height="256"></canvas>
+<div><div>Name <input id="nm" size="10"> Size <select id="sz"><option>8<option>16<option>32<option>64</select></div>
+<div id="tools"></div><div id="pal"></div>
+<div id="acts"><button id="un">↶ Undo</button><button id="re">↷ Redo</button><button id="fh">⇋ Flip H</button><button id="fv">⇵ Flip V</button><button id="rt">⟳ Rotate</button><button id="clr">Clear</button></div></div>
+<div>Frames<div id="frs" style="display:flex;gap:4px;margin:4px 0"></div><button id="af">+ Frame</button> <button id="df">− Frame</button><p>Preview<br><canvas id="pv" width="64" height="64"></canvas></p></div>
+</section>
+<script id="proj" type="application/json"></script>
+<script>
+const $=id=>document.getElementById(id);
+const PAL=['#000000','#1d2b53','#7e2553','#008751','#ab5236','#5f574f','#c2c3c7','#fff1e8','#ff004d','#ffa300','#ffec27','#00e436','#29adff','#83769c','#ff77a8','#ffccaa'];
+
+/* ===== 1. SPRITES: data model =====
+   A sprite = {name,size,frames:[Int8Array]}; each pixel is a palette number 0-15, or -1 for see-through. */
+let sprites=[],si=0,fi=0,col=7,tool='pencil',undo=[],redo=[];
+const mk=(name,size,frames)=>({name,size,frames:frames||[new Int8Array(size*size).fill(-1)]});
+// art(): draw a sprite with text. '.' = empty, 0-9 a-f = palette colours.
+const art=(name,...fs)=>mk(name,fs[0].length,fs.map(r=>Int8Array.from(r.join(''),ch=>ch=='.'?-1:parseInt(ch,16))));
+const defaults=()=>[
+ art('hero',['..4444..','.444444.','.ff0ff0.','.ffffff.','..cccc..','.cccccc.','.cc..cc.','.44..44.']),
+ art('coin',['..aaaa..','.aa99aa.','aaa99aaa','aaa99aaa','aaa99aaa','aaa99aaa','.aa99aa.','..aaaa..'],['...aa...','..a99a..','..a99a..','..a99a..','..a99a..','..a99a..','..a99a..','...aa...']),
+ art('ground',['bbbbbbbb','b3b3b3b3','44444444','45444544','44444444','44544454','44444444','45444544']),
+ art('rock',['..5555..','.566665.','56655665','56666655','55666665','56566655','.555555.','..5555..']),
+ art('ship',['...cc...','...cc...','..cccc..','.cc77cc.','cccccccc','c.cccc.c','88....88','........']),
+ art('bullet',['........','...aa...','...aa...','...aa...','...aa...','........','........','........'])];
+
+/* ===== 2. TOKENIZER: cuts each line into words, numbers, "text" and symbols ===== */
+class GameError extends Error{constructor(m,l){super(m);this.line=l}}
+const TOK=/\s*(?:(\d+\.?\d*)|"([^"]*)"|([A-Za-z_]\w*)|(<=|>=|!=|[-+*\/%<>=(),]))/y;
+function tokenize(src){const out=[];src.split('\n').forEach((raw,i)=>{
+ const line=raw.replace(/\t/g,'  '),ind=line.search(/\S/);
+ if(ind<0||line[ind]=='#')return;           // blank lines and # comments
+ const t=[];let p=0;
+ for(;;){const tail=line.slice(p);if(/^\s*(#.*)?$/.test(tail))break;
+  TOK.lastIndex=p;const m=TOK.exec(line),ch=tail.trim()[0];
+  if(!m)throw new GameError(ch=='"'?'This text is missing its closing quote (")':`I don't understand the character '${ch}'`,i+1);
+  p=TOK.lastIndex;
+  t.push(m[1]!==undefined?{k:'n',v:+m[1]}:m[2]!==undefined?{k:'s',v:m[2]}:m[3]?{k:'w',v:m[3].toLowerCase()}:{k:'p',v:m[4]})}
+ out.push({n:i+1,ind,t})});return out}
+// "Did you mean ...?" helper (edit distance)
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]}
+function guess(w,list){let b=null,bd=3;for(const x of list){const d=lev(w,x);if(d<bd){bd=d;b=x}}return b&&b!=w?` Did you mean '${b}'?`:''}
+
+/* ===== 3. PARSER: turns the code into small JS functions (no eval!) ===== */
+const KW=['set','change','create','move','destroy','if','else','repeat','while','forever','define','call','show','beep','game','when','every','always','say','clear','open','close','button','box','screen','ai'];
+const PROPS=['x','y','vx','vy','speed','gravity','solid','stay','frame','anim','onground','width','height'];
+const DIR={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
+function parse(src){
+ const L=tokenize(src),P={start:[],frame:[],keys:Object.create(null),touch:[],funcs:Object.create(null),ai:Object.create(null),screens:Object.create(null),known:new Set(KW)};
+ L.forEach(l=>{if(['define','set','change','create'].includes(l.t[0].v)&&l.t[1]&&l.t[1].k=='w')P.known.add(l.t[1].v)});
+ let pos=0,T,i,ln;const nop=()=>{};
+ const err=m=>{throw new GameError(m,ln)},nx=()=>T[i++];
+ const isW=v=>T[i]&&T[i].k=='w'&&T[i].v==v,eatW=v=>isW(v)?(i++,true):false;
+ const eatP=v=>T[i]&&T[i].k=='p'&&T[i].v==v?(i++,true):false;
+ const needW=v=>{if(!eatW(v))err(`I expected the word '${v}' ${T[i]?`but found '${T[i].v}'`:'at the end of the line'}`)};
+ const needP=v=>{if(!eatP(v))err(`I expected '${v}' here`)};
+ const name=()=>{const t=nx();if(!t||t.k!='w')err('I expected a name here');return t.v};
+ const prop=()=>{const p=name();if(!PROPS.includes(p))err(`Sprites don't have '${p}'.`+guess(p,PROPS));return p};
+ const done=()=>{if(i<T.length)err(`I didn't expect '${T[i].v}' here`)};
+ const S=(n,f)=>c=>{try{return f(c)}catch(e){if(e instanceof GameError&&!e.line)e.line=n;throw e}};
+ // --- expressions: or > and > compare > + - > * / % > not/minus > values
+ const bin=(next,ops)=>()=>{let a=next();while(T[i]&&T[i].k!='s'&&T[i].k!='n'&&Object.hasOwn(ops,T[i].v)){const f=ops[nx().v],l=a,r=next();a=c=>f(l(c),r(c))}return a};
+ const mul=bin(()=>un(),{'*':(a,b)=>a*b,'/':(a,b)=>a/b,'%':(a,b)=>a%b});
+ const add=bin(mul,{'+':(a,b)=>typeof a=='string'||typeof b=='string'?''+fmt(a)+fmt(b):a+b,'-':(a,b)=>a-b});
+ const eq=(a,b)=>a==b?1:0;
+ const cmp=bin(add,{'<':(a,b)=>+(a<b),'>':(a,b)=>+(a>b),'<=':(a,b)=>+(a<=b),'>=':(a,b)=>+(a>=b),'=':eq,'is':eq,'!=':(a,b)=>+(a!=b)});
+ const and=bin(cmp,{and:(a,b)=>a&&b?1:0}),expr=bin(and,{or:(a,b)=>a||b?1:0});
+ function un(){if(eatP('-')){const e=un();return c=>-e(c)}if(eatW('not')){const e=un();return c=>e(c)?0:1}return prim()}
+ function prim(){const t=nx();if(!t)err('The line ends too early. I was expecting a value');
+  if(t.k=='n'||t.k=='s')return()=>t.v;
+  if(t.k=='p'&&t.v=='('){const e=expr();needP(')');return e}
+  if(t.k!='w')err(`I didn't expect '${t.v}' here`);
+  const w=t.v;
+  if(w=='true')return()=>1;if(w=='false')return()=>0;
+  if(w=='timer')return()=>G.t/60;
+  if(w=='random'){const a=add();needW('to');const b=add();return c=>{const x=a(c),y=b(c),lo=Math.min(x,y);return Math.floor(lo+Math.random()*(Math.abs(y-x)+1))}}
+  if(w=='key'){const k=name();needW('held');return()=>G.keys.has(k)?1:0}
+  if(T[i]&&T[i].k=='w'&&PROPS.includes(T[i].v)){const p=nx().v;return c=>rd(first(c,w),p)}  // "player x"
+  return()=>getv(w)}
+ // --- blocks: lines indented deeper than their header
+ function body(ind){const b=L[pos];if(!b||b.ind<=ind)err('This needs indented lines under it. Press Tab to indent.');const out=[];
+  while(L[pos]&&L[pos].ind>ind){if(L[pos].ind!=b.ind){ln=L[pos].n;err('This line is indented differently from the lines above it')}out.push(stmt())}
+  return c=>{for(const f of out)f(c)}}
+ // --- one statement (and its indented body, if any)
+ function stmt(){const l=L[pos++];T=l.t;i=0;ln=l.n;const n=ln,w=nx();
+  if(w.k!='w')err('A line should start with a word like set, if or move');
+  switch(w.v){
+  case 'set':{const a=name();let p=null;if(!isW('to'))p=prop();needW('to');const e=expr();done();
+   return S(n,p?c=>{const v=e(c);for(const s of targets(c,a))wr(s,p,v)}:a=='background'?c=>{G.bg=colr(e(c))}:c=>{G.vars[a]=e(c)})}
+  case 'change':{const a=name();let p=null;if(!isW('by'))p=prop();needW('by');const e=expr();done();
+   return S(n,p?c=>{const v=e(c);for(const s of targets(c,a))wr(s,p,rd(s,p)+v)}:c=>{G.vars[a]=getv(a)+e(c)})}
+  case 'create':{const a=name();needW('from');needW('sprite');const sn=nx();if(!sn||sn.k!='s')err('I expected the sprite name in "quotes"');
+   let X=()=>0,Y=()=>0,R=null;if(eatW('at')){
+    // "at random, radius = 40, 30 [around 80, 60]": a random spot near a centre (default: screen centre)
+    if(isW('random')&&(!T[i+1]||T[i+1].v==','||T[i+1].v=='around')){i++;let rx=null,ry=null,cx0=()=>80,cy0=()=>60;
+     if(eatP(',')){needW('radius');eatP('=')||eatW('to')||eatW('is');rx=expr();ry=eatP(',')?expr():rx}
+     if(eatW('around')){cx0=expr();needP(',');cy0=expr()}
+     R=(c,z)=>rx?[cx0(c)+(Math.random()*2-1)*rx(c)-z/2,cy0(c)+(Math.random()*2-1)*ry(c)-z/2]:[Math.random()*(160-z),Math.random()*(120-z)]}
+    else{X=expr();needP(',');Y=expr()}}done();
+   return S(n,c=>{const sp=sprites.find(s=>s.name==sn.v);if(!sp)throw new GameError(`I can't find a sprite called "${sn.v}".`+guess(sn.v,sprites.map(s=>s.name)));const[px,py]=R?R(c,sp.size):[X(c),Y(c)];c.bind[a]=spawn(a,sp,px,py)})}
+  case 'move':{const a=name(),d=name();if(!Object.hasOwn(DIR,d))err(`I expected left, right, up or down, not '${d}'`);const e=eatW('by')?expr():null;done();
+   return S(n,c=>{for(const s of targets(c,a)){const k=e?e(c):s.speed;mv(s,DIR[d][0]*k,DIR[d][1]*k)}})}
+  case 'destroy':{const a=name();done();return S(n,c=>{for(const s of targets(c,a))s.dead=true})}
+  case 'if':{const q=expr();eatW('then');done();const yes=body(l.ind);let no=nop;const e=L[pos];
+   if(e&&e.ind==l.ind&&e.t[0].v=='else'){pos++;T=e.t;i=1;ln=e.n;done();no=body(l.ind)}
+   return S(n,c=>(q(c)?yes:no)(c))}
+  case 'repeat':{const k=expr();eatW('times');done();const b=body(l.ind);
+   return S(n,c=>{const m=Math.floor(k(c));for(let j=0;j<m;j++){G.vars.i=j;tick();b(c)}})}
+  case 'while':{const q=expr();done();const b=body(l.ind);return S(n,c=>{while(q(c)){tick();b(c)}})}
+  case 'call':{const a=name();done();return S(n,c=>{const f=H.funcs[a];if(!f)throw new GameError(`I don't know a function called '${a}'.`+guess(a,Object.keys(H.funcs)));f(c)})}
+  case 'show':{const e=expr();let X=()=>2,Y=()=>2,C=null,Z=null;if(eatW('at')){X=expr();needP(',');Y=expr()}for(;;){if(eatW('in'))C=expr();else if(eatW('size'))Z=expr();else break}done();
+   return S(n,c=>addUI({t:'text',s:fmt(e(c)),x:X(c),y:Y(c),c:C?C(c):null,z:Z?Z(c):null}))}
+  case 'clear':{needW('text');done();return S(n,()=>{G.keep=[]})}
+  case 'say':{const a=name(),e=expr();done();return S(n,c=>{for(const s of targets(c,a)){s.say=String(fmt(e(c)));s.sayT=180}})}
+  case 'open':{needW('screen');const a=name();done();return S(n,()=>{if(!H.screens[a])throw new GameError(`I don't know a screen called '${a}'.`+guess(a,Object.keys(H.screens)));G.screen=a})}
+  case 'close':{needW('screen');done();return S(n,()=>{G.screen=null})}
+  case 'box':{needW('at');const X=expr();needP(',');const Y=expr();needW('size');const W=expr();needP(',');const Hh=expr();let C=null;if(eatW('in'))C=expr();done();
+   return S(n,c=>addUI({t:'box',x:X(c),y:Y(c),w:W(c),h:Hh(c),c:C?C(c):0}))}
+  case 'button':{const e=expr();needW('at');const X=expr();needP(',');const Y=expr();done();const b=body(l.ind);
+   return S(n,c=>{const t=String(fmt(e(c))),x=X(c),y=Y(c),w=t.length*5+8,ov=m=>m&&m.x>=x&&m.x<x+w&&m.y>=y&&m.y<y+12;
+    G.ui.push({t:'btn',s:t,x,y,w,hov:ov(G.mouse)});const go2=ov(G.click)||(G.enter&&G.btn==0);G.btn++;if(go2){G.click=null;G.enter=false;b(c)}})}
+  case 'beep':{const e=expr();done();return S(n,c=>beep(e(c)))}
+  case 'game':{needW('over');done();return S(n,()=>{G.over=true})}
+  case 'else':err("'else' needs an 'if' on the line above it, at the same indentation");
+  case 'forever':case 'always':case 'define':case 'when':case 'every':case 'screen':case 'ai':err(`'${w.v}' must start at the very left edge of the line`);
+  default:err(`I don't know the word '${w.v}'.`+guess(w.v,[...P.known]))}}
+ // --- ai blocks: simple settings like  walk radius = 10, 10
+ function aibody(ind){const b=L[pos];if(!b||b.ind<=ind)err('This needs indented lines under it. Press Tab to indent.');const cfg=[];
+  while(L[pos]&&L[pos].ind>ind){const l=L[pos++];T=l.t;i=0;ln=l.n;const w=nx(),eq=()=>{eatP('=')||eatW('to')||eatW('is')};
+   if(w.v=='walk'){needW('radius');eq();const X=expr();needP(',');const Y=expr();done();cfg.push(['rx',X],['ry',Y])}
+   else if(['speed','sight','pause'].includes(w.v)){eq();const e=expr();done();cfg.push([w.v,e])}
+   else if(['follow','chase','flee'].includes(w.v)){const t=name();done();cfg.push([w.v=='flee'?'flee':'follow',()=>t])}
+   else err(`I don't know the AI word '${w.v}'.`+guess(w.v,['walk','speed','sight','pause','follow','chase','flee']))}
+  return cfg}
+ // --- top level: event handlers and functions
+ while(pos<L.length){const l=L[pos],w=l.t[0];T=l.t;i=1;ln=l.n;pos++;
+  if(l.ind)err('This line is indented, but nothing above it needs a block');
+  if(w.v=='forever'||w.v=='every'||w.v=='always'){if(w.v=='every')needW('frame');let q=null;if(w.v=='always'&&(eatW('if')||eatW('when')))q=expr();done();const b=body(0);P.frame.push(q?S(l.n,c=>{if(q(c))b(c)}):b)}
+  else if(w.v=='define'){const f=name();done();P.funcs[f]=body(0)}
+  else if(w.v=='screen'){const a=name();done();P.screens[a]=body(0)}
+  else if(w.v=='ai'){needW('for');const a=name();done();P.ai[a]=aibody(0)}
+  else if(w.v=='when'){
+   if(eatW('game')){needW('starts');done();P.start.push(body(0))}
+   else if(eatW('key')){const k=name();needW('pressed');done();(P.keys[k]=P.keys[k]||[]).push(body(0))}
+   else{const a=name();needW('touches');const b=name();done();P.touch.push([a,b,body(0)])}}
+  else err(`Lines at the left edge should start with when, every, always, define, screen or ai, not '${w.v}'.`+guess(w.v,['when','every','always','define','forever','screen','ai']))}
+ return P}
+
+/* ===== 4. RUNTIME: sprites, physics, drawing, sound ===== */
+const G={};let H=null,playing=false,last=0,acc=0;
+function reset(){Object.assign(G,{vars:Object.create(null),sprites:[],ui:[],keep:[],starting:false,bg:BG,screen:null,click:null,mouse:null,enter:false,btn:0,t:0,steps:0,keys:new Set(),pressed:[],over:false,seen:new Set()})}
+const fmt=v=>typeof v=='number'?+v.toFixed(2):v;
+const colr=v=>typeof v=='number'?PAL[((Math.floor(v)%16)+16)%16]:String(v);
+const addUI=u=>(G.starting?G.keep:G.ui).push(u);  // text/boxes made in 'when game starts' stay forever
+const tick=()=>{if(++G.steps>100000)throw new GameError('This loop ran too many times! Did you forget to change something inside it?')};
+function getv(a){if(!(a in G.vars))throw new GameError(`I don't know the word '${a}'.`+guess(a,[...H.known,...Object.keys(G.vars)]));return G.vars[a]}
+const PM={width:'bw',height:'bh'};
+const rd=(s,p)=>s[PM[p]||p],wr=(s,p,v)=>{if(PM[p])throw new GameError(`'${p}' can only be read, not changed`);s[p]=v};
+function bbox(sp){let x0=99,y0=99,x1=-1,y1=-1;const z=sp.size;sp.frames[0].forEach((v,k)=>{if(v>=0){const x=k%z,y=k/z|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}});return x1<0?[0,0,z,z]:[x0,y0,x1-x0+1,y1-y0+1]}
+function spawn(n,sp,x,y){const[bx,by,bw,bh]=bbox(sp),s={n,sp,x,y,vx:0,vy:0,gravity:0,speed:1,solid:0,stay:0,anim:0,frame:0,onground:0,bx,by,bw,bh};G.sprites.push(s);G.seen.add(n);
+ if(H.ai[n]){const a={speed:.5,sight:9999,pause:1},c={bind:Object.create(null)};for(const[k,e]of H.ai[n])a[k]=e(c);s.ai=a;s.hx=x;s.hy=y;s.wt=0;s.tg=null;s.wk=0}
+ return s}
+// targets: the sprite a handler is talking about, or every sprite with that name
+function targets(c,a){const b=c.bind[a];if(b&&!b.dead)return[b];
+ if(!G.seen.has(a))throw new GameError(`I don't know a sprite called '${a}'. Did you create it?`+guess(a,[...G.seen]));
+ return G.sprites.filter(s=>s.n==a&&!s.dead)}
+function first(c,a){const t=targets(c,a);if(!t.length)throw new GameError(`There is no '${a}' on screen right now.`);return t[0]}
+const hit=(a,b)=>a.x+a.bx<b.x+b.bx+b.bw&&b.x+b.bx<a.x+a.bx+a.bw&&a.y+a.by<b.y+b.by+b.bh&&b.y+b.by<a.y+a.by+a.bh;
+const hitSolid=s=>G.sprites.some(o=>o!==s&&o.solid&&!o.dead&&hit(s,o));
+// mv: move in small steps, one direction at a time; solid sprites stop non-solid ones
+function mv(s,dx,dy){for(const a of['x','y']){const d=a=='x'?dx:dy,n=Math.ceil(Math.abs(d)),st=n?d/n:0;
+ for(let k=0;k<n;k++){s[a]+=st;if(!s.solid&&hitSolid(s)){s[a]-=st;if(a=='y'){if(d>0)s.onground=1;s.vy=0}else s.vx=0;break}}}}
+// think: one frame of NPC brain (follow/flee if close enough, otherwise wander)
+function think(s){const a=s.ai,g=!!s.gravity,tn=a.follow||a.flee;
+ if(tn){const t=G.sprites.find(o=>o.n==tn&&!o.dead);if(t){const ex=t.x-s.x,ey=t.y-s.y,d=Math.hypot(ex,ey);if(d<=a.sight&&d>.5){const k=(a.flee?-1:1)*a.speed/d;mv(s,ex*k,g?0:ey*k);return}}}
+ if(a.rx==null)return;
+ if(s.wt>0){s.wt--;return}
+ if(!s.tg){s.tg=[s.hx+(Math.random()*2-1)*a.rx,s.hy+(Math.random()*2-1)*(a.ry||0)];s.wk=0}
+ const ex=s.tg[0]-s.x,ey=g?0:s.tg[1]-s.y,d=Math.hypot(ex,ey);
+ if(d<=a.speed||++s.wk>240){s.tg=null;s.wt=a.pause*60*(.5+Math.random())}else mv(s,ex/d*a.speed,ey/d*a.speed)}
+function step(){const ctx=()=>({bind:Object.create(null)});
+ G.t++;G.ui=[];G.steps=0;G.btn=0;G.enter=false;
+ if(G.screen){const pk=G.pressed.splice(0);G.enter=pk.includes('enter')||pk.includes('space');H.screens[G.screen](ctx());G.click=null;return}  // a screen pauses the game
+ for(const k of G.pressed.splice(0))(H.keys[k]||[]).forEach(f=>f(ctx()));
+ H.frame.forEach(f=>f(ctx()));
+ for(const s of G.sprites){if(s.dead)continue;s.onground=0;if(s.ai)think(s);if(s.sayT>0)s.sayT--;s.vy+=s.gravity;mv(s,s.vx,s.vy);s.frame+=s.anim/60;
+  if(s.stay){s.x=Math.max(-s.bx,Math.min(160-s.bx-s.bw,s.x));s.y=Math.max(-s.by,Math.min(120-s.by-s.bh,s.y))}
+  else if((s.vx||s.vy)&&(s.x<-40||s.x>200||s.y<-40||s.y>160))s.dead=true}  // far off screen: clean up
+ for(const[a,b,f]of H.touch)for(const sa of G.sprites)if(sa.n==a&&!sa.dead)for(const sb of G.sprites)
+  if(sb.n==b&&!sb.dead&&sa!==sb&&hit(sa,sb)){const c=ctx();c.bind[a]=sa;c.bind[b]=sb;f(c);if(sa.dead)break}
+ G.sprites=G.sprites.filter(s=>!s.dead);G.click=null}
+const cv=$('cv'),cx=cv.getContext('2d');
+function fcv(z,f){const c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d');f.forEach((v,k)=>{if(v>=0){x.fillStyle=PAL[v];x.fillRect(k%z,k/z|0,1,1)}});return c}
+function draw(){cx.fillStyle=G.bg||BG;cx.fillRect(0,0,160,120);
+ for(const s of G.sprites){const fr=G.cache.get(s.sp),n=fr.length;cx.drawImage(fr[(Math.floor(s.frame)%n+n)%n],Math.round(s.x),Math.round(s.y))}
+ cx.textBaseline='top';drawSay();
+ const tx=(t,x,y,c,z)=>{cx.font=`bold ${z||8}px monospace`;cx.fillStyle='#000';cx.fillText(t,x+1,y+1);cx.fillStyle=c==null?'#fff':colr(c);cx.fillText(t,x,y)};
+ G.keep.concat(G.ui).forEach(u=>{if(u.t=='box'){cx.fillStyle=colr(u.c);cx.fillRect(u.x,u.y,u.w,u.h)}else if(u.t=='btn'){cx.fillStyle=u.hov?'#ffa300':'#29adff';cx.fillRect(u.x,u.y,u.w,12);cx.fillStyle='#000';cx.font='bold 8px monospace';cx.fillText(u.s,u.x+4,u.y+2)}else tx(u.s,u.x,u.y,u.c,u.z)});if(G.over){tx('GAME OVER',48,50);tx('press Run',52,62)}}
+let AC;function beep(f){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.1)}catch(e){}}
+function con(m,bad){$('con').textContent=m;$('con').className=bad?'bad':''}
+function showErr(e){errLine=(e instanceof GameError&&e.line)||0;hlRender();con(e instanceof GameError?(e.line?`Line ${e.line}: `:'')+e.message:'Oops, something broke: '+e.message,1)}
+function halt(){playing=false}
+function go(){halt();errLine=0;hlRender();con('Running! Click the game and use your keyboard.');
+ try{H=parse($('code').value);reset();G.cache=new Map(sprites.map(sp=>[sp,sp.frames.map(f=>fcv(sp.size,f))]));
+  G.starting=true;H.start.forEach(f=>f({bind:Object.create(null)}));G.starting=false}catch(e){return showErr(e)}
+ playing=true;last=performance.now();acc=0;requestAnimationFrame(loop);cv.focus()}
+function loop(ts){if(!playing)return;acc+=Math.min(ts-last,100);last=ts;
+ try{while(acc>=1000/60){if(!G.over)step();acc-=1000/60}draw()}catch(e){showErr(e);playing=false;return}
+ requestAnimationFrame(loop)}
+const KN={arrowleft:'left',arrowright:'right',arrowup:'up',arrowdown:'down',' ':'space'},kname=e=>KN[e.key.toLowerCase()]||e.key.toLowerCase();
+addEventListener('keydown',e=>{if(!playing||/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;const k=kname(e);
+ if(KN[e.key.toLowerCase()])e.preventDefault();if(!G.keys.has(k)){G.keys.add(k);G.pressed.push(k)}});
+addEventListener('keyup',e=>{if(playing)G.keys.delete(kname(e))});addEventListener('blur',()=>G.keys&&G.keys.clear());
+
+/* ===== 5. SPRITE EDITOR ===== */
+const ed=$('ed'),ex=ed.getContext('2d'),cur=()=>sprites[si],fr=()=>cur().frames[fi];
+function thumb(c,z,f){const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);x.drawImage(fcv(z,f),0,0,c.width,c.height)}
+function drawEd(){const z=cur().size,k=256/z;for(let y=0;y<z;y++)for(let x=0;x<z;x++){const v=fr()[y*z+x];ex.fillStyle=v<0?((x+y)%2?'#bbb':'#888'):PAL[v];ex.fillRect(x*k,y*k,k,k)}
+ if(z<=32){ex.fillStyle='#0003';for(let n=0;n<=z;n++){ex.fillRect(n*k,0,1,256);ex.fillRect(0,n*k,256,1)}}}
+function refresh(){si=Math.max(0,Math.min(si,sprites.length-1));const s=cur();fi=Math.min(fi,s.frames.length-1);
+ $('list').innerHTML='';sprites.forEach((p,k)=>{const d=document.createElement('div');d.className='it'+(k==si?' on':'');d.innerHTML='<canvas class="t" width="32" height="32"></canvas><span></span>';
+  d.lastChild.textContent=p.name;thumb(d.firstChild,p.size,p.frames[0]);d.onclick=()=>{si=k;fi=0;undo=[];redo=[];refresh()};$('list').append(d)});
+ $('frs').innerHTML='';s.frames.forEach((_,k)=>{const b=document.createElement('button');b.textContent=k+1;b.className=k==fi?'on':'';b.onclick=()=>{fi=k;refresh()};$('frs').append(b)});
+ $('nm').value=s.name;$('sz').value=s.size;
+ [...$('pal').children].forEach((d,k)=>d.className=k==col?'on':'');
+ [...$('tools').children].forEach(b=>b.className=b.dataset.t==tool?'on':'');drawEd()}
+PAL.forEach((c,k)=>{const d=document.createElement('i');d.style.background=c;d.onclick=()=>{col=k;refresh()};$('pal').append(d)});
+[['pencil','✏ Pencil'],['eraser','⌫ Eraser'],['fill','🪣 Fill'],['line','╱ Line'],['rect','▭ Rect'],['picker','💧 Pick']].forEach(([t,l])=>{const b=document.createElement('button');b.dataset.t=t;b.textContent=l;b.onclick=()=>{tool=t;refresh()};$('tools').append(b)});
+const snap=()=>{undo.push({si,fi,d:fr().slice()});if(undo.length>60)undo.shift();redo=[]};
+function swap(from,to){const u=from.pop();if(!u)return;const f=sprites[u.si]&&sprites[u.si].frames[u.fi];if(!f||f.length!=u.d.length)return;to.push({si:u.si,fi:u.fi,d:f.slice()});f.set(u.d);si=u.si;fi=u.fi;refresh()}
+$('un').onclick=()=>swap(undo,redo);$('re').onclick=()=>swap(redo,undo);
+const put=(x,y,v)=>{fr()[y*cur().size+x]=v};
+let drag=null;
+const cell=e=>{const r=ed.getBoundingClientRect(),z=cur().size,f=v=>Math.max(0,Math.min(z-1,Math.floor(v*z)));return[f((e.clientX-r.left)/r.width),f((e.clientY-r.top)/r.height)]};
+function paint(x0,y0,x1,y1){const v=tool=='eraser'?-1:col;
+ if(tool=='rect'){fr().set(drag.base);for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++){put(x,y0,v);put(x,y1,v)}for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++){put(x0,y,v);put(x1,y,v)}return}
+ if(tool=='line')fr().set(drag.base);
+ const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let er=dx+dy;   // Bresenham line
+ for(;;){put(x0,y0,v);if(x0==x1&&y0==y1)break;const e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}}
+function flood(x,y){const z=cur().size,f=fr(),t=f[y*z+x];if(t==col)return;const st=[[x,y]];while(st.length){const[a,b]=st.pop();if(a<0||b<0||a>=z||b>=z||f[b*z+a]!=t)continue;f[b*z+a]=col;st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}
+ed.onpointerdown=e=>{ed.setPointerCapture(e.pointerId);const[x,y]=cell(e);
+ if(tool=='picker'){const v=fr()[y*cur().size+x];if(v>=0){col=v;tool='pencil';refresh()}return}
+ snap();if(tool=='fill'){flood(x,y);refresh();return}
+ drag={x,y,lx:x,ly:y,base:fr().slice()};paint(x,y,x,y);drawEd()};
+ed.onpointermove=e=>{if(!drag)return;const[x,y]=cell(e);
+ if(tool=='pencil'||tool=='eraser'){paint(drag.lx,drag.ly,x,y);drag.lx=x;drag.ly=y}else paint(drag.x,drag.y,x,y);drawEd()};
+ed.onpointerup=()=>{if(drag){drag=null;refresh()}};
+function xform(fn){snap();const z=cur().size,o=fr().slice(),f=fr();for(let y=0;y<z;y++)for(let x=0;x<z;x++){const[a,b]=fn(x,y,z);f[b*z+a]=o[y*z+x]}refresh()}
+$('fh').onclick=()=>xform((x,y,z)=>[z-1-x,y]);$('fv').onclick=()=>xform((x,y,z)=>[x,z-1-y]);$('rt').onclick=()=>xform((x,y,z)=>[z-1-y,x]);
+$('clr').onclick=()=>{snap();fr().fill(-1);refresh()};
+$('sz').onchange=()=>{const n=+$('sz').value,s=cur(),z=s.size;s.frames=s.frames.map(o=>{const f=new Int8Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++)f[y*n+x]=o[Math.floor(y*z/n)*z+Math.floor(x*z/n)];return f});s.size=n;undo=[];redo=[];refresh()};
+$('nm').onchange=()=>{cur().name=$('nm').value.toLowerCase().replace(/[^a-z0-9_]/g,'')||cur().name;refresh()};
+$('nsp').onclick=()=>{sprites.push(mk('sprite'+(sprites.length+1),16));si=sprites.length-1;fi=0;undo=[];redo=[];refresh()};
+$('dsp').onclick=()=>{if(sprites.length<2)return;sprites.splice(si,1);undo=[];redo=[];refresh()};
+$('af').onclick=()=>{cur().frames.splice(fi+1,0,fr().slice());fi++;undo=[];redo=[];refresh()};
+$('df').onclick=()=>{if(cur().frames.length<2)return;cur().frames.splice(fi,1);undo=[];redo=[];refresh()};
+let pvk=0;setInterval(()=>{const s=sprites[si];if(s)thumb($('pv'),s.size,s.frames[pvk++%s.frames.length])},250);
+
+/* ===== 6. PROJECTS, EXAMPLES AND HELP ===== */
+const ser=()=>JSON.stringify({bg:BG,code:$('code').value,sprites:sprites.map(s=>({name:s.name,size:s.size,frames:s.frames.map(f=>[...f])}))});
+function loadProj(o){halt();BG=o.bg||'#0b1030';$('bg').value=BG;$('code').value=o.code;errLine=0;hlRender();sprites=o.sprites.map(s=>mk(s.name,s.size,s.frames.map(f=>Int8Array.from(f))));si=fi=0;undo=[];redo=[];refresh();con('Loaded. Press Run!')}
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+$('run').onclick=go;$('halt').onclick=()=>{halt();con('Stopped.')};
+$('save').onclick=()=>dl('my-game.json',ser(),'application/json');
+$('load').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadProj(JSON.parse(t))}catch(x){con("That file doesn't look like a Tiny Game Maker project.",1)}});e.target.value=''};
+// Export = this whole page with your game baked in; it opens with your game loaded
+$('exp').onclick=()=>{$('proj').textContent=ser().replace(/</g,'\\u003c');dl('my-game.html','<!doctype html>\n'+document.documentElement.outerHTML,'text/html')};
+$('code').onkeydown=e=>{if(e.key=='Tab'){e.preventDefault();document.execCommand('insertText',false,'  ')}};
+const mpos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*160,y:(e.clientY-r.top)/r.height*120}};
+cv.onclick=e=>{cv.focus();if(playing)G.click=mpos(e)};cv.onmousemove=e=>{if(playing)G.mouse=mpos(e)};
+let BG='#0b1030';$('bg').oninput=e=>{BG=G.bg=e.target.value;if(!playing){cx.fillStyle=BG;cx.fillRect(0,0,160,120)}};
+// speech bubbles (the 'say' command)
+function drawSay(){cx.font='bold 7px monospace';for(const s of G.sprites)if(s.sayT>0){const w=cx.measureText(s.say).width+6,x=Math.max(1,Math.min(159-w,s.x+s.bx+s.bw/2-w/2)),y=Math.max(1,s.y+s.by-13);cx.fillStyle='#fff';cx.fillRect(x,y,w,10);cx.fillStyle='#000';cx.fillText(s.say,x+3,y+1)}}
+// Code editor look: a coloured copy of the text sits behind the (invisible) textarea
+let errLine=0;
+const KWS=KW.concat(['game','over','then','times','by','to','from','sprite','at','starts','pressed','touches','frame','and','or','not','true','false','walk','radius','follow','chase','flee','sight','pause','size','in','for']),EVT=['when','every','forever','define','always','screen','ai'],STAT=['key','held','random','timer','left','right','up','down'];
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const hlLine=l=>l.replace(/(#.*)|("[^"]*"?)|(\d+\.?\d*)|([A-Za-z_]\w*)|([\s\S])/g,(m,c,s,n,w)=>{const e=esc(m);if(c)return`<i class=c>${e}</i>`;if(s)return`<i class=s>${e}</i>`;if(n)return`<i class=n>${e}</i>`;if(w){const v=w.toLowerCase();return EVT.includes(v)?`<i class=e>${e}</i>`:KWS.includes(v)?`<i class=k>${e}</i>`:PROPS.includes(v)||STAT.includes(v)?`<i class=p>${e}</i>`:e}return e});
+function hlSync(){const c=$('code');$('hl').scrollTop=$('gut').scrollTop=c.scrollTop;$('hl').scrollLeft=c.scrollLeft}
+function hlRender(){const ls=$('code').value.split('\n');
+ $('hl').innerHTML=ls.map((l,i)=>`<span class="${i+1==errLine?'el':i+1==curLine()?'cl':''}">${hlLine(l)}</span>`).join('\n')+'\n';
+ $('gut').innerHTML=ls.map((_,i)=>i+1==errLine?`<b>${i+1}</b>`:i+1).join('\n');hlSync()}
+const curLine=()=>$('code').value.slice(0,$('code').selectionStart).split('\n').length;
+function upd(){const c=$('code'),b=c.value.slice(0,c.selectionStart).split('\n');$('pos').textContent=`Ln ${b.length}, Col ${b[b.length-1].length+1}`;hlRender()}
+$('code').addEventListener('input',()=>{errLine=0;upd()});$('code').addEventListener('scroll',hlSync);
+['keyup','click','focus'].forEach(ev=>$('code').addEventListener(ev,upd));
+const EX={
+'1. Coin collector':`# Collect the coins! Arrow keys move you.
+when game starts
+  set score to 0
+  create player from sprite "hero" at 76, 56
+  set player speed to 1.5
+  set player stay to 1
+  call new_coin
+  call new_coin
+  call new_coin
+
+define new_coin
+  create coin from sprite "coin" at random 8 to 144, random 8 to 104
+  set coin anim to 4
+
+every frame
+  if key left held
+    move player left
+  if key right held
+    move player right
+  if key up held
+    move player up
+  if key down held
+    move player down
+  show "Score: " + score at 2, 2
+
+when player touches coin
+  destroy coin
+  change score by 1
+  beep 880
+  call new_coin
+`,
+'2. Platformer':`# Arrows to run, space to jump. Get all 3 coins!
+when game starts
+  set score to 0
+  create player from sprite "hero" at 16, 40
+  set player gravity to 0.2
+  set player stay to 1
+  repeat 20 times
+    create ground from sprite "ground" at i * 8, 112
+  repeat 4 times
+    create ground from sprite "ground" at 50 + i * 8, 90
+  repeat 4 times
+    create ground from sprite "ground" at 100 + i * 8, 68
+  set ground solid to 1
+  create coin from sprite "coin" at 60, 78
+  create coin from sprite "coin" at 112, 56
+  create coin from sprite "coin" at 140, 100
+
+every frame
+  set player vx to 0
+  if key left held
+    set player vx to -1.5
+  if key right held
+    set player vx to 1.5
+  show "Score: " + score at 2, 2
+
+when key space pressed
+  if player onground
+    set player vy to -4
+    beep 440
+
+when player touches coin
+  destroy coin
+  change score by 1
+  beep 880
+  if score = 3
+    game over
+`,
+'3. Dodge the asteroids':`# Left/right to move, space to shoot!
+when game starts
+  set score to 0
+  set lives to 3
+  create ship from sprite "ship" at 76, 104
+  set ship speed to 2
+  set ship stay to 1
+
+every frame
+  if key left held
+    move ship left
+  if key right held
+    move ship right
+  if random 1 to 30 = 1
+    create rock from sprite "rock" at random 0 to 152, -8
+    set rock vy to 1 + random 0 to 2
+  show "Score: " + score at 2, 2
+  show "Lives: " + lives at 106, 2
+
+when key space pressed
+  create bullet from sprite "bullet" at ship x, ship y - 8
+  set bullet vy to -3
+  beep 660
+
+when bullet touches rock
+  destroy bullet
+  destroy rock
+  change score by 1
+
+when ship touches rock
+  destroy rock
+  change lives by -1
+  beep 150
+  if lives = 0
+    game over
+`,
+'4. Village (NPCs)':`# A title screen, a green field, friendly villagers and a wolf
+screen title
+  box at 0, 0 size 160, 120 in 1
+  show "VILLAGE" at 44, 30 in 10 size 14
+  show "talk to the villagers" at 30, 52 in 7 size 7
+  button "Play" at 66, 74
+    close screen
+
+when game starts
+  set background to 3
+  create player from sprite "hero" at 76, 90
+  set player speed to 1.5
+  set player stay to 1
+  create villager from sprite "hero" at 40, 40
+  create villager from sprite "hero" at 110, 50
+  create wolf from sprite "rock" at 20, 100
+  open screen title
+
+ai for villager
+  walk radius = 12, 8
+  speed = 0.4
+  pause = 1
+
+ai for wolf
+  walk radius = 20, 10
+  chase player
+  sight = 35
+  speed = 0.6
+
+every frame
+  if key left held
+    move player left
+  if key right held
+    move player right
+  if key up held
+    move player up
+  if key down held
+    move player down
+  show "Stay away from the wolf!" at 2, 2 in 10
+
+when player touches villager
+  say villager "Hello there!"
+
+when player touches wolf
+  say player "Ouch!"
+  set player x to 76
+  set player y to 90
+  beep 150
+`};
+$('ex').innerHTML='<option>Examples…</option>'+Object.keys(EX).map(k=>`<option>${k}</option>`).join('');
+$('ex').onchange=e=>{const k=e.target.value;if(EX[k])loadProj({code:EX[k],sprites:defaults()});e.target.selectedIndex=0};
+const CHEAT=`<b>Language cheat sheet</b> (indent blocks with Tab; # starts a comment)<pre>set score to 0            change score by 1
+create hero from sprite "hero" at 80, 60
+create coin from sprite "coin" at random, radius = 40, 30
+   (random spot near the centre; add: around 50, 50  to move the centre;
+    just "at random" = anywhere on screen)
+move hero left|right|up|down [by 2]
+set hero speed|vx|vy|gravity|solid|stay|anim|frame to 3
+destroy coin
+if score > 5   (then optional line: else)
+repeat 10 times     (i counts 0,1,2...)
+while score < 9     define jump  /  call jump
+show "Score: " + score at 2, 2
+beep 440            game over
+set background to 3   (colour 0-15 or "#336699")
+show "Hi" at 10, 10 in 10 size 12
+box at 0, 0 size 160, 120 in 1
+say npc "Hello!"      (speech bubble)
+open screen menu   /   close screen
+show/box inside "when game starts" stay on screen;  clear text removes them</pre>
+<b>Screens</b> (they pause the game; click a button or press Enter)<pre>screen menu
+  box at 0, 0 size 160, 120 in 1
+  show "MY GAME" at 50, 30 in 10 size 12
+  button "Play" at 66, 70
+    close screen</pre>
+<b>NPC brains</b> (the name is the one you used in create)<pre>ai for npc
+  walk radius = 10, 10   (wander around its start)
+  speed = 0.5
+  pause = 1              (rest between walks)
+  follow player          (or: chase / flee)
+  sight = 40             (only react when close)</pre>
+<b>Events</b> (start at the left edge)<pre>when game starts
+every frame            (or: forever)
+always                 (same as every frame)
+always if score > 5    (runs only while true)
+when key space pressed
+when hero touches coin</pre>
+<b>Values</b>: key left held · random 1 to 10 · timer · hero x · hero y · hero onground · hero width<br>
+<b>Physics</b>: gravity pulls down · solid sprites stop others · stay keeps a sprite on screen · anim = frames per second<br>
+Names are not case sensitive. Sprites named in code are the ones you draw below.`;
+const TUT=`<b>Your first game in 5 minutes</b><ol>
+<li>Press <b>+ Sprite</b>, name it <code>hero</code>, and draw a little person.</li>
+<li>Clear the code box and type:<pre>when game starts
+  create hero from sprite "hero" at 80, 60</pre>Press ▶ Run. You made a game!</li>
+<li>Make it move (Tab indents):<pre>every frame
+  if key right held
+    move hero right by 2</pre></li>
+<li>Draw a sprite called <code>coin</code>, then add:<pre>when game starts
+  set score to 0
+  create coin from sprite "coin" at 120, 60</pre>Two "when game starts" blocks are fine!</li>
+<li>Score points:<pre>when hero touches coin
+  destroy coin
+  change score by 1
+  beep 880
+every frame
+  show "Score: " + score at 2, 2</pre>Now open <b>Examples</b> to see bigger games.</li></ol>`;
+$('cheat').onclick=()=>$('help').innerHTML=CHEAT;$('tut').onclick=()=>$('help').innerHTML=TUT;
+
+/* ===== 7. START UP ===== */
+reset();cx.fillStyle='#0b1030';cx.fillRect(0,0,160,120);
+const pj=$('proj').textContent.trim();
+if(pj)loadProj(JSON.parse(pj));else loadProj({code:EX['1. Coin collector'],sprites:defaults()});
+$('help').innerHTML=TUT;con('Ready. Press Run to play the example, or pick another from Examples.');
+</script></body></html>
